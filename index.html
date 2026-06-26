@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVP — Formulação Final Chocolate Intenso</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#111;background:#fff;padding:20px;max-width:860px;margin:0 auto}
+h1{font-size:20px;font-weight:700;margin-bottom:4px}
+.sub{font-size:11px;color:#666;margin-bottom:18px}
+.tabs{display:flex;gap:3px;border-bottom:1px solid #e5e5e5;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:7px 13px;border-radius:8px 8px 0 0;border:1px solid transparent;font-size:12px;cursor:pointer;background:transparent;color:#666;border-bottom:none;position:relative;top:1px}
+.tab.on{background:#fff;border-color:#e5e5e5;border-bottom-color:#fff;color:#111;font-weight:600}
+.pnl{display:none}.pnl.on{display:block}
+.card{border:1px solid #e5e5e5;border-radius:10px;padding:13px 16px;margin-bottom:10px}
+.ct{font-size:13px;font-weight:600;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid #e5e5e5}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sm{background:#f5f5f5;border-radius:8px;padding:10px;text-align:center}
+.sml{font-size:10px;color:#666;margin-bottom:3px}
+.smv{font-size:18px;font-weight:700}
+.gn{color:#059669}.bl{color:#2563eb}.wn{color:#d97706}.rn{color:#dc2626}
+.it{width:100%;border-collapse:collapse;font-size:12px}
+.it th{text-align:left;padding:5px 8px;background:#f5f5f5;font-size:10px;font-weight:600;color:#666;border-bottom:1px solid #e5e5e5}
+.it td{padding:6px 8px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.4}
+.it .total td{font-weight:700;border-top:1px solid #ccc;background:#f5f5f5}
+.it tr:last-child td{border-bottom:none}
+.cost{color:#059669;font-weight:600}
+.hi{color:#dc2626;font-weight:600}
+.note{font-size:10px;color:#888}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:600}
+.tg{background:#d1fae5;color:#065f46}
+.tb{background:#dbeafe;color:#1e40af}
+.tw{background:#fef3c7;color:#92400e}
+.tr{background:#fee2e2;color:#991b1b}
+.tp{background:#ede9fe;color:#5b21b6}
+.alert-ok{background:#ecfdf5;color:#065f46;padding:9px 13px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:8px}
+.alert-warn{background:#fffbeb;color:#92400e;padding:9px 13px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:8px}
+.alert-info{background:#eff6ff;color:#1e40af;padding:9px 13px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:8px}
+.step{display:flex;gap:10px;margin-bottom:12px}
+.sn{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;background:#dbeafe;color:#1e40af}
+.sn.green{background:#d1fae5;color:#065f46}
+.sn.amber{background:#fef3c7;color:#92400e}
+.sn.red{background:#fee2e2;color:#991b1b}
+.sb{flex:1}
+.st{font-size:13px;font-weight:600;margin-bottom:3px}
+.sd{font-size:12px;color:#555;line-height:1.6}
+.stip{font-size:11px;margin-top:4px;padding:4px 9px;border-radius:5px;background:#ecfdf5;color:#065f46}
+.wtip{font-size:11px;margin-top:4px;padding:4px 9px;border-radius:5px;background:#fffbeb;color:#92400e}
+.layer{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.layer:last-child{border-bottom:none}
+.lnum{min-width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.lbody{flex:1}
+.lt{font-size:12px;font-weight:600;margin-bottom:3px}
+.ld{font-size:12px;color:#555;line-height:1.5}
+.week{border-left:3px solid;padding:10px 14px;margin-bottom:8px;border-radius:0 8px 8px 0}
+.wt{font-size:13px;font-weight:600;margin-bottom:5px}
+.wd{font-size:12px;color:#555;line-height:1.7}
+.wok{color:#065f46;border-color:#10b981;background:#ecfdf5}
+.wbl{color:#1e40af;border-color:#3b82f6;background:#eff6ff}
+.wam{color:#92400e;border-color:#f59e0b;background:#fffbeb}
+.wrd{color:#991b1b;border-color:#ef4444;background:#fef2f2}
+.entregavel{font-size:11px;font-weight:600;margin-top:6px}
+.checklist{list-style:none;margin-top:8px}
+.checklist li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:12px;line-height:1.5}
+.checklist li:last-child{border-bottom:none}
+.checklist .chk{flex-shrink:0;width:16px;height:16px;border:2px solid #ccc;border-radius:3px;margin-top:1px}
+</style>
+</head>
+<body>
+
+<h1>MVP — Chocolate Intenso · Formulação Final</h1>
+<p class="sub">Sem nibs · cacau 100% Dutch em pó · 3 camadas de textura · sistema de sabor de 5 camadas · 8 semanas</p>
+
+<div class="g4">
+  <div class="sm"><div class="sml">Proteína/barra</div><div class="smv gn">13,3g</div></div>
+  <div class="sm"><div class="sml">COGS c/ perda</div><div class="smv wn">R$5,63</div></div>
+  <div class="sm"><div class="sml">Margem B2C</div><div class="smv gn">59,5%</div></div>
+  <div class="sm"><div class="sml">Peso/barra</div><div class="smv bl">72,2g</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="show('formulacao',this)">Formulação</button>
+  <button class="tab" onclick="show('compras',this)">Lista de compras</button>
+  <button class="tab" onclick="show('processo',this)">Processo passo a passo</button>
+  <button class="tab" onclick="show('cronograma',this)">Cronograma 8 semanas</button>
+  <button class="tab" onclick="show('financeiro',this)">Financeiro</button>
+</div>
+
+<!-- FORMULAÇÃO -->
+<div id="p-formulacao" class="pnl on">
+
+<div class="card">
+<div class="ct">Ingredientes — por barra (72,2g) · Chocolate Intenso final</div>
+<table class="it">
+<tr><th>Ingrediente</th><th>Qtd</th><th>Formato</th><th>Custo/barra</th><th>Função</th></tr>
+<tr>
+  <td><strong>Tâmara Medjool seca</strong><br><span class="note">65°C/3h → 12% umidade — pesar depois da secagem</span></td>
+  <td>34g</td><td><span class="tag tw">processar</span></td>
+  <td class="cost">R$1,224</td>
+  <td>Base coesiva + tampão Aw principal</td>
+</tr>
+<tr style="background:#f0fdf4">
+  <td><strong>Uva passa branca</strong><br><span class="note">INTEIRA — não processar · cria bolsões de doçura</span></td>
+  <td>6g</td><td><span class="tag tg">inteira ✦</span></td>
+  <td class="cost">R$0,168</td>
+  <td>Tampão Aw 2 + micro-bolsões de doçura na mastigação</td>
+</tr>
+<tr>
+  <td><strong>Clara de ovo em pó</strong><br><span class="note">spray-dried pasteurizada ~78% proteína</span></td>
+  <td>13,5g</td><td><span class="tag tb">pó</span></td>
+  <td class="cost">R$1,148</td>
+  <td>Proteína principal 10,5g</td>
+</tr>
+<tr>
+  <td><strong>Gema de ovo em pó</strong><br><span class="note">pasteurizada desidratada — diferencial vs WinStage</span></td>
+  <td>4,5g</td><td><span class="tag tb">pó</span></td>
+  <td class="cost">R$0,540</td>
+  <td>Lecitina (emulsão natural) + 0,7g proteína</td>
+</tr>
+<tr style="background:#f0fdf4">
+  <td><strong>Amêndoa MOÍDA fina</strong><br><span class="note">processar junto com a tâmara · 1–2mm</span></td>
+  <td>4g</td><td><span class="tag tg">moída</span></td>
+  <td class="cost">R$0,280</td>
+  <td>Gordura integrada à matrix + proteína 1,0g</td>
+</tr>
+<tr style="background:#f0fdf4">
+  <td><strong>Amêndoa em PEDAÇOS</strong><br><span class="note">cortar com FACA 2–3mm · NÃO usar processador</span></td>
+  <td>4g</td><td><span class="tag tg">pedaços 2-3mm ✦</span></td>
+  <td class="cost">R$0,280</td>
+  <td>Crocância seca — camada 3 de textura (inovação)</td>
+</tr>
+<tr>
+  <td><strong>Cacau 100% Dutch process em pó</strong><br><span class="note">Sicao ou Harald · não usar com açúcar</span></td>
+  <td>5g</td><td><span class="tag tb">pó</span></td>
+  <td class="cost">R$0,325</td>
+  <td>Flavor chocolate + 380mg polifenóis + cor escura</td>
+</tr>
+<tr>
+  <td><strong>Sal marinho fino</strong></td>
+  <td>0,4g</td><td><span class="tag tb">pó</span></td>
+  <td class="cost">R$0,001</td>
+  <td>Suprime TAS2R (amargura do cacau) — efeito = "sal rosa"</td>
+</tr>
+<tr style="background:#f5f3ff">
+  <td><strong>Extrato de baunilha natural</strong></td>
+  <td>0,4g</td><td><span class="tag tp">líquido</span></td>
+  <td class="cost">R$0,160</td>
+  <td>Vanilina → +15% percepção doçura + arredonda amargo</td>
+</tr>
+<tr style="background:#f5f3ff">
+  <td><strong>Extrato de café CO₂</strong></td>
+  <td>0,15g</td><td><span class="tag tp">concentrado</span></td>
+  <td class="cost">R$0,022</td>
+  <td>Pirazinas amplificam cacau torrado — profundidade</td>
+</tr>
+<tr style="background:#f5f3ff">
+  <td><strong>Canela do Ceilão em pó</strong><br><span class="note">Cinnamomum verum — NÃO usar cássia</span></td>
+  <td>0,3g</td><td><span class="tag tp">pó</span></td>
+  <td class="cost">R$0,011</td>
+  <td>Cinamaldeído sub-threshold — calor subliminar</td>
+</tr>
+<tr><td><strong>Embalagem (sachê Al/PE + rótulo)</strong></td><td>—</td><td>—</td><td class="cost">R$1,150</td><td>Sachê hermético selado a quente</td></tr>
+<tr class="total">
+  <td colspan="3">TOTAL (c/ 6% perda de processo)</td>
+  <td class="cost">R$5,63</td>
+  <td>Margem 59,5% a R$13,90 · 64,6% a R$15,90</td>
+</tr>
+</table>
+
+<div style="margin-top:12px">
+  <p style="font-size:11px;font-weight:600;color:#666;margin-bottom:8px">As 3 camadas de textura desta formulação</p>
+  <div class="layer">
+    <div class="lnum" style="background:#fef3c7;color:#92400e">1</div>
+    <div class="lbody">
+      <div class="lt">Matrix macia e coesa — tâmara processada + proteínas + amêndoa moída</div>
+      <div class="ld">A base que une tudo. Chewy, densa, não gruda nos dentes. A amêndoa moída (4g) integra gordura e proteína à matrix sem criar textura própria — só melhora a coesão e o retrogusto.</div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lnum" style="background:#d1fae5;color:#065f46">2</div>
+    <div class="lbody">
+      <div class="lt">Bolsões de doçura — uva passa inteira (6g)</div>
+      <div class="ld">Cada uva passa inteira é um micro-bolsão de Brix ~75° que estoura na mastigação — doçura concentrada pontual em meio ao sabor de cacau. O consumidor não identifica como "uva passa", percebe como "tem algo diferente e gostoso aqui". É a inovação de menor custo desta formulação.</div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lnum" style="background:#ede9fe;color:#5b21b6">3</div>
+    <div class="lbody">
+      <div class="lt">Crocância seca — amêndoa em pedaços 2–3mm (4g)</div>
+      <div class="ld">Amêndoa tostada cortada com faca — pedaços irregulares que criam surpresa textural a cada mordida. É o elemento que você identificou como diferencial na WinStage. Custo: R$0,28/barra. Impacto sensorial: desproporcional.</div>
+    </div>
+  </div>
+</div>
+
+<div class="alert-ok" style="margin-top:10px">Sem os nibs a formulação fica mais simples de produzir, mais limpa visualmente, e o cacau Dutch em pó (5g inteiros) entrega todo o flavor e os 380mg de polifenóis. A decisão está correta — os nibs adicionavam complexidade de processo sem garantia de que o consumidor valorizaria o custo extra.</div>
+</div>
+
+<div class="card">
+<div class="ct">Tabela nutricional estimada — por barra (72,2g)</div>
+<div class="g2">
+<div>
+  <table class="it">
+    <tr><td>Valor energético</td><td style="text-align:right;font-weight:600">~214 kcal</td></tr>
+    <tr><td><strong>Proteínas</strong></td><td style="text-align:right;font-weight:700;color:#059669">13,3g</td></tr>
+    <tr><td>Carboidratos totais</td><td style="text-align:right">24,6g</td></tr>
+    <tr><td style="padding-left:12px;font-size:11px;color:#888">Açúcares totais</td><td style="text-align:right;font-size:11px">20,8g</td></tr>
+    <tr><td style="padding-left:12px;font-size:11px;color:#888">Açúcares adicionados</td><td style="text-align:right;font-size:11px;font-weight:700">0g</td></tr>
+    <tr><td style="padding-left:12px;font-size:11px;color:#888">Fibras</td><td style="text-align:right;font-size:11px">~3,0g</td></tr>
+    <tr><td>Gorduras totais</td><td style="text-align:right">7,0g</td></tr>
+    <tr><td style="padding-left:12px;font-size:11px;color:#888">Gorduras saturadas</td><td style="text-align:right;font-size:11px">1,5g</td></tr>
+    <tr><td style="padding-left:12px;font-size:11px;color:#888">Trans</td><td style="text-align:right;font-size:11px;font-weight:700">0g</td></tr>
+    <tr><td>Sódio</td><td style="text-align:right">~105mg</td></tr>
+    <tr><td>Colesterol</td><td style="text-align:right">~44mg</td></tr>
+  </table>
+</div>
+<div>
+  <table class="it">
+    <tr><td colspan="2" style="font-weight:600;color:#555;font-size:11px;padding-bottom:4px">Compostos funcionais</td></tr>
+    <tr><td>Polifenóis (cacau)</td><td style="text-align:right">~380mg</td></tr>
+    <tr><td>Teobromina</td><td style="text-align:right">~55mg</td></tr>
+    <tr><td>Lecitina (gema)</td><td style="text-align:right">~0,6g</td></tr>
+    <tr><td>Aw estimada</td><td style="text-align:right;color:#059669;font-weight:600">~0,61</td></tr>
+    <tr><td>Shelf-life (meta)</td><td style="text-align:right;color:#059669;font-weight:600">90 dias</td></tr>
+    <tr><td colspan="2" style="font-size:10px;color:#888;padding-top:8px">Validar Aw com awômetro UFMG antes de declarar 90 dias no rótulo</td></tr>
+  </table>
+  <div style="margin-top:10px;padding:8px 10px;background:#f5f5f5;border-radius:7px;font-size:11px;color:#555;line-height:1.6">
+    <strong>Por que não tem açúcar adicionado:</strong><br>
+    Toda a doçura vem de açúcares naturais da tâmara (frutose + glicose) e da uva passa (glucose + frutose). Zero sacarose adicionada, zero adoçante artificial.
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- COMPRAS -->
+<div id="p-compras" class="pnl">
+
+<div class="card">
+<div class="ct">Lista de compra — 130 barras (lote 0 + lote 1) com 15% de margem</div>
+<table class="it">
+<tr><th>Ingrediente</th><th>Precisa</th><th>Comprar</th><th>Custo</th><th>Onde comprar em BH</th></tr>
+<tr>
+  <td><strong>Tâmara Medjool</strong><br><span class="note">Comprar ANTES de secar — perde ~28% no forno</span></td>
+  <td>5,08kg</td><td><span class="tag tw">5kg</span></td>
+  <td class="cost">R$180</td>
+  <td class="note">Mercado Central BH · bancas de frutas secas · atacado</td>
+</tr>
+<tr>
+  <td><strong>Clara de ovo em pó</strong><br><span class="note">Buscar "albumina em pó" ou "egg white powder"</span></td>
+  <td>2,02kg</td><td><span class="tag tw">2kg</span></td>
+  <td class="cost">R$170</td>
+  <td class="note">Mercado Livre · Amazon BR · lojas de suplementos atacado</td>
+</tr>
+<tr>
+  <td><strong>Amêndoa crua</strong><br><span class="note">4g moída + 4g em pedaços por barra = 8g total</span></td>
+  <td>1,20kg</td><td><span class="tag tw">2kg</span></td>
+  <td class="cost">R$140</td>
+  <td class="note">Mercado Central BH granel · Atacadão · Assaí</td>
+</tr>
+<tr>
+  <td><strong>Gema de ovo em pó</strong></td>
+  <td>0,67kg</td><td><span class="tag tw">1kg</span></td>
+  <td class="cost">R$120</td>
+  <td class="note">Mercado Livre · Amazon BR</td>
+</tr>
+<tr>
+  <td><strong>Uva passa branca sultanina</strong><br><span class="note">Sem sementes — entra INTEIRA na formulação</span></td>
+  <td>0,90kg</td><td><span class="tag tw">1kg</span></td>
+  <td class="cost">R$28</td>
+  <td class="note">Mercado Central BH granel · Atacadão · qualquer super</td>
+</tr>
+<tr>
+  <td><strong>Cacau 100% Dutch process em pó</strong><br><span class="note">Sicao ou Harald — verificar se é alcalinizado</span></td>
+  <td>0,75kg</td><td><span class="tag tw">1kg</span></td>
+  <td class="cost">R$65</td>
+  <td class="note">Casa do Confeiteiro BH · Sicao ML · lojas confeitaria</td>
+</tr>
+<tr>
+  <td><strong>Extrato de baunilha natural</strong><br><span class="note">Vanilla planifolia — não sintético (vanilina artificial)</span></td>
+  <td>60g</td><td><span class="tag tg">100g</span></td>
+  <td class="cost">R$40</td>
+  <td class="note">Mercado Livre · Amazon · Casa do Confeiteiro</td>
+</tr>
+<tr>
+  <td><strong>Extrato de café CO₂</strong><br><span class="note">Concentrado — não é café solúvel comum</span></td>
+  <td>22g</td><td><span class="tag tg">100g</span></td>
+  <td class="cost">R$15</td>
+  <td class="note">Mercado Livre — buscar "extrato café concentrado"</td>
+</tr>
+<tr>
+  <td><strong>Canela do Ceilão em pó</strong><br><span class="note">Cinnamomum verum — embalagem deve especificar "Ceilão"</span></td>
+  <td>45g</td><td><span class="tag tg">100g</span></td>
+  <td class="cost">R$4</td>
+  <td class="note">Empório natural · supermercado saudável · ML</td>
+</tr>
+<tr>
+  <td><strong>Sal marinho fino</strong></td>
+  <td>60g</td><td><span class="tag tg">200g</span></td>
+  <td class="cost">R$1</td>
+  <td class="note">Qualquer supermercado</td>
+</tr>
+<tr class="total"><td colspan="3">TOTAL INGREDIENTES</td><td class="cost">R$763</td><td></td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="ct">Embalagem — 200 unidades (cobre MVP com sobra para lote 2)</div>
+<table class="it">
+<tr><th>Item</th><th>Qtd</th><th>Unitário</th><th>Total</th><th>Onde</th></tr>
+<tr>
+  <td><strong>Sachê aluminizado multicamada</strong><br><span class="note">PET/Al/PEBD · barreira UV e O₂ · 10×16cm · zip opcional</span></td>
+  <td>200</td><td>R$0,90</td><td class="cost">R$180</td>
+  <td class="note">ML — "sachê aluminizado zip 10x16"</td>
+</tr>
+<tr>
+  <td><strong>Rótulo adesivo impresso</strong><br><span class="note">Canva → gráfica local · incluir: ingredientes, tabela nutricional, CNPJ, alergênicos OVO e AMENDOIM em destaque</span></td>
+  <td>200</td><td>R$0,25</td><td class="cost">R$50</td>
+  <td class="note">Gráfica local BH ~R$40–60/200</td>
+</tr>
+<tr class="total"><td colspan="3">TOTAL EMBALAGEM</td><td class="cost">R$230</td><td></td></tr>
+</table>
+
+<div style="margin-top:14px;border-top:2px solid #e5e5e5;padding-top:12px">
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Ingredientes</span><span class="cost">R$763</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Embalagem</span><span class="cost">R$230</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Equipamentos (compra única)</span><span style="color:#d97706;font-weight:600">R$590</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px solid #ccc;padding-top:8px;margin-top:5px"><span>TOTAL MVP</span><span class="hi">R$1.583</span></div>
+</div>
+</div>
+</div>
+
+<!-- PROCESSO -->
+<div id="p-processo" class="pnl">
+
+<div class="card">
+<div class="ct">Preparação antecipada — 1 dia antes ou na manhã cedo</div>
+
+<div class="step">
+  <div class="sn amber">A</div>
+  <div class="sb">
+    <div class="st">Secar a tâmara — estufa UFMG ou forno doméstico</div>
+    <div class="sd">Pesar a tâmara ANTES de secar (precisa 34g por barra — com 15% de margem: ~4,0kg para lote de 100 barras). Distribuir em assadeira, camada única. Estufa UFMG: 65°C exatos por 3h. Forno doméstico: 65°C no termômetro interno por 3h, porta entreaberta se passar de 70°C. Pesar DEPOIS — deve ter perdido 22–30% do peso. Guardar na geladeira em pote hermético até usar.</div>
+    <div class="stip">Meta: tâmara com 12–15% de umidade. Se ainda estiver muito macia e pegajosa após esfriar, voltar ao forno por mais 30 min.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn amber">B</div>
+  <div class="sb">
+    <div class="st">Tostar e separar as amêndoas</div>
+    <div class="sd">Pesar 8g de amêndoa crua por barra (total lote: ~920g). Tostar em frigideira seca em fogo médio por 6–8 min, mexendo sempre, até dourar levemente e cheirar a nozes. Esfriar completamente (30 min). Separar em dois potes: metade (4g/barra) vai ao processador junto com a tâmara. A outra metade (4g/barra) cortar com faca em pedaços de 2–3mm e reservar em pote separado.</div>
+    <div class="wtip">Nunca cortar amêndoa quente — amolece e vira pasta em vez de pedaços. Esperar esfriar completamente.</div>
+  </div>
+</div>
+</div>
+
+<div class="card">
+<div class="ct">Produção — ordem exata do processo (lote 50 barras)</div>
+
+<div class="step">
+  <div class="sn green">1</div>
+  <div class="sb">
+    <div class="st">Pré-mistura seca — proteínas + aromas</div>
+    <div class="sd">Em bowl inox: misturar 675g clara em pó + 225g gema em pó + 15g canela em pó + 7,5g extrato café em pó + 20g sal marinho. Mexer com fouet até completamente homogêneo (2–3 min). Extrato de baunilha LÍQUIDO vai no processador junto com a tâmara (passo 2), não aqui.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">2</div>
+  <div class="sb">
+    <div class="st">Processar base — tâmara + amêndoa moída + baunilha</div>
+    <div class="sd">No processador: tâmara seca fria (1.700g para 50 barras) + 200g amêndoa moída + 20g extrato baunilha. Processar 60 segundos em velocidade máxima até virar pasta densa e homogênea. Raspar as laterais com espátula. Processar mais 15 segundos.</div>
+    <div class="stip">A pasta deve ter textura de massa de modelar densa — não líquida, não esfarelenta. Se estiver muito seca, adicionar 1 colher de sopa de água morna.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">3</div>
+  <div class="sb">
+    <div class="st">Adicionar proteínas + cacau ao processador</div>
+    <div class="sd">Com processador em velocidade baixa (ou pulsando), adicionar a pré-mistura seca em 3 porções de ~300g cada. Pulsar 4× entre cada porção. Depois: dissolver 250g de cacau Dutch em 35ml de água a 30°C até pasta sem grumos. Adicionar ao processador. Pulsar 5×. Verificar temperatura da massa com termômetro: deve estar abaixo de 38°C. Se estiver quente, colocar o bowl na geladeira por 5 min antes de continuar.</div>
+    <div class="wtip">Acima de 38°C a ovalbumina gelifica prematuramente — a textura final fica elástica demais e perde o chewy característico.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">4</div>
+  <div class="sb">
+    <div class="st">Incorporar elementos de textura — FORA do processador</div>
+    <div class="sd">Transferir toda a massa para um bowl grande. Com espátula de silicone, incorporar em movimentos de baixo para cima: primeiro a uva passa inteira (300g para 50 barras), depois a amêndoa em pedaços 2–3mm (200g). Movimentos suaves — o objetivo é distribuir sem quebrar os pedaços. Cada barra deve ter 3–4 uvas passas e vários pedaços de amêndoa visíveis.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">5</div>
+  <div class="sb">
+    <div class="st">Porcionar nos moldes — 72g por cavidade</div>
+    <div class="sd">Com balança e espátula, porcionar 72g de massa em cada cavidade do molde de silicone. Pressionar firmemente para eliminar bolhas de ar e preencher os cantos. Verificar visualmente que cada barra tem pedaços de amêndoa e uvas distribuídas — se necessário, inserir manualmente 1–2 pedaços que ficaram de fora.</div>
+    <div class="stip">A irregularidade visual dos pedaços é um recurso, não um defeito. Comunica artesanalidade e autenticidade.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">6</div>
+  <div class="sb">
+    <div class="st">Estabilização — freezer depois geladeira</div>
+    <div class="sd">Freezer –18°C por exatamente 15 min (nucleação rápida da rede proteica e das gorduras — não deixar mais tempo ou a barra endurece demais para desenformar). Transferir para geladeira 4°C por mínimo 2h. A barra deve sair limpa do molde, firme ao toque, sem rachar.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sn green">7</div>
+  <div class="sb">
+    <div class="st">Embalar — selagem hermética</div>
+    <div class="sd">Retirar barras do molde. Inserir cada barra no sachê aluminizado. Selar na seladora de impulso a 160–180°C por 1 segundo. Colar rótulo. Armazenar em local fresco e seco, longe de luz direta — sem geladeira.</div>
+    <div class="stip">Shelf-life alvo: 90 dias. Validar com awômetro da UFMG antes de imprimir "validade 90 dias" no rótulo. Até ter o dado real, declarar 30 dias e conservar na geladeira com segurança.</div>
+  </div>
+</div>
+</div>
+
+<div class="card">
+<div class="ct">Rendimento por lote e tempo de produção estimado</div>
+<table class="it">
+<tr><th>Etapa</th><th>Tempo estimado</th><th>Onde</th></tr>
+<tr><td>Secagem da tâmara</td><td>3h (passivo)</td><td>Estufa UFMG ou forno</td></tr>
+<tr><td>Tostar + cortar amêndoas</td><td>30 min</td><td>Casa</td></tr>
+<tr><td>Pré-mistura seca</td><td>10 min</td><td>Casa</td></tr>
+<tr><td>Processar massa</td><td>15 min</td><td>Casa</td></tr>
+<tr><td>Incorporar texturas + moldar 50 barras</td><td>30 min</td><td>Casa</td></tr>
+<tr><td>Freezer + geladeira</td><td>2h15 (passivo)</td><td>Casa</td></tr>
+<tr><td>Embalar + rotular 50 barras</td><td>30 min</td><td>Casa</td></tr>
+<tr class="total"><td>TEMPO ATIVO TOTAL (50 barras)</td><td>~1h45 min</td><td></td></tr>
+<tr class="total"><td>TEMPO TOTAL COM ESPERAS</td><td>~6h30 min</td><td>Fazer em dia com estufa</td></tr>
+</table>
+<div class="alert-info" style="margin-top:8px">Para 100 barras (lote 1): dois ciclos de 50 barras no mesmo dia. O segundo ciclo começa enquanto o primeiro estabiliza no freezer/geladeira. Tempo ativo total: ~3h30 min.</div>
+</div>
+</div>
+
+<!-- CRONOGRAMA -->
+<div id="p-cronograma" class="pnl">
+
+<div class="card">
+<div class="ct">Cronograma 8 semanas — do zero à primeira venda</div>
+
+<div class="week wbl">
+  <div class="wt">Semana 1 — Abrir empresa + comprar tudo</div>
+  <div class="wd">
+    Segunda: abrir MEI em gov.br/mei (15 min, gratuito, CNAE 1099-6/03).<br>
+    Terça/Quarta: comprar equipamentos no Mercado Livre — processador, seladora, balança, moldes, termômetro. Total R$590.<br>
+    Quinta/Sexta: comprar todos os ingredientes. Tâmara e amêndoa no Mercado Central BH. Clara e gema de ovo em pó no ML. Cacau na Casa do Confeiteiro. Aromatizantes no ML.
+  </div>
+  <div class="entregavel" style="color:#1e40af">✓ MEI aberto + R$1.583 investidos + tudo em mãos</div>
+</div>
+
+<div class="week" style="border-color:#10b981;background:#ecfdf5">
+  <div class="wt" style="color:#065f46">Semana 2 — Lote 0: 30 barras de teste</div>
+  <div class="wd">
+    Agendar estufa com Prof. Rochel para secar a tâmara.<br>
+    Fazer as 30 barras seguindo o processo passo a passo deste guia.<br>
+    Fotografar TUDO: pesagem dos ingredientes, processador, moldagem, barra finalizada.<br>
+    Dar 10 barras para pessoas honestas (não família) — colegas de DEQ, amigos que malham. Pedir nota 0–10 em: textura, sabor, doçura, amargor, e "você compraria por R$13,90".
+  </div>
+  <div class="entregavel" style="color:#065f46">✓ 30 barras + feedback de 10 pessoas documentado</div>
+</div>
+
+<div class="week" style="border-color:#7c3aed;background:#f5f3ff">
+  <div class="wt" style="color:#5b21b6">Semana 3 — Medir Aw + ajustar receita</div>
+  <div class="wd">
+    Levar amostra ao awômetro da UFMG. Medir Aw no dia 0. Se Aw ≤ 0,65: shelf-life de 90 dias é viável. Se Aw > 0,70: ajustar — aumentar tâmara de 34g para 36g ou reduzir uva passa.<br>
+    Ajustar receita conforme feedback da semana 2. Muito amargo? Aumentar baunilha para 0,5g. Pouco doce? Aumentar uva passa para 8g. Muito seco? Reduzir clara em pó para 12,5g.<br>
+    Encomendar 200 sachês aluminizados e 200 sachês sílica gel (se quiser adicionar — opcional sem glicerina).
+  </div>
+  <div class="entregavel" style="color:#5b21b6">✓ Aw medida + receita ajustada + embalagem encomendada</div>
+</div>
+
+<div class="week" style="border-color:#f59e0b;background:#fffbeb">
+  <div class="wt" style="color:#92400e">Semana 4 — Rótulo + Instagram</div>
+  <div class="wd">
+    Criar rótulo no Canva. Frente: ingredientes em lista visível grande. Verso: tabela nutricional, CNPJ, endereço, "contém OVO e AMENDOIM" em destaque obrigatório, validade, peso líquido 72g.<br>
+    Imprimir 200 rótulos em gráfica local (~R$50).<br>
+    Criar Instagram: postar os bastidores da semana 2 — processo, ingredientes, antes/depois da tâmara na estufa. Sem filtro, sem produção. O processo É o conteúdo.
+  </div>
+  <div class="entregavel" style="color:#92400e">✓ Rótulo impresso + Instagram ativo com posts reais</div>
+</div>
+
+<div class="week" style="border-color:#10b981;background:#ecfdf5">
+  <div class="wt" style="color:#065f46">Semana 5 — Lote 1: 100 barras vendáveis</div>
+  <div class="wd">
+    Dois ciclos de 50 barras no mesmo dia. Seguir o processo completo deste guia.<br>
+    Embalar todas com sachê hermético + rótulo definitivo.<br>
+    COGS total do lote: ~R$607. Receita esperada: R$1.240. Lucro bruto: R$633.
+  </div>
+  <div class="entregavel" style="color:#065f46">✓ 100 barras embaladas prontas para vender</div>
+</div>
+
+<div class="week" style="border-color:#ef4444;background:#fef2f2">
+  <div class="wt" style="color:#991b1b">Semanas 6 e 7 — Vender pessoalmente</div>
+  <div class="wd">
+    <strong>CT Gui Boxe Team:</strong> levar 20 barras. Dar 2 ao dono. Deixar 18 em consignação a R$13,90 (seu preço) — academia fica com 20–30% se quiser cobrar a mais, ou vende pelo mesmo preço.<br>
+    <strong>4 academias de musculação perto da UFMG:</strong> mesma abordagem. Visita presencial, sem email antes.<br>
+    <strong>WhatsApp e Instagram:</strong> postar que está vendendo. "Entrego em BH, R$13,90 unidade ou R$141 caixa de 12. PIX."<br>
+    <strong>UFMG:</strong> grupos de WhatsApp das turmas. Sua história ("fiz no lab da UFMG com X g de proteína de ovo") é o pitch mais forte que existe aqui.
+  </div>
+  <div class="entregavel" style="color:#991b1b">✓ 80–100 barras vendidas + 5 pontos ativos + primeiros R$1.000</div>
+</div>
+
+<div class="week wbl">
+  <div class="wt">Semana 8 — Medir, decidir, escalar</div>
+  <div class="wd">
+    Contar: quanto vendeu, quanto ficou parado, quanto entrou de dinheiro, qual foi o lucro bruto real.<br>
+    Perguntar quem comprou: compra de novo? Qual sabor quer ver? Pagaria R$15,90?<br>
+    Se 80+ barras vendidas: escalar para 300 barras no lote 2. Solicitar análise nutricional completa na UFMG (Kjeldahl + Soxhlet + umidade) para o rótulo definitivo.<br>
+    Se menos de 50 barras vendidas: diagnosticar — preço, sabor, canal ou comunicação?
+  </div>
+  <div class="entregavel" style="color:#1e40af">✓ Relatório de validação + decisão de escala</div>
+</div>
+</div>
+</div>
+
+<!-- FINANCEIRO -->
+<div id="p-financeiro" class="pnl">
+
+<div class="card">
+<div class="ct">Lote 0 — 30 barras de teste (não vende)</div>
+<table class="it">
+<tr><th>Item</th><th>Custo</th></tr>
+<tr><td>Ingredientes (30 barras × R$4,16 + 15% margem)</td><td class="cost">R$144</td></tr>
+<tr><td>Embalagem (sachê + rótulo × 30)</td><td class="cost">R$35</td></tr>
+<tr class="total"><td>COGS total lote 0</td><td class="cost">R$179</td></tr>
+<tr class="total"><td>COGS por barra</td><td class="cost">R$5,97</td></tr>
+</table>
+<div class="alert-warn" style="margin-top:8px">R$179 de custo de aprendizado. Sem essas 30 barras você não descobre o que ajustar antes de comprometer R$607 no lote 1. É o investimento mais eficiente do MVP.</div>
+</div>
+
+<div class="card">
+<div class="ct">Lote 1 — 100 barras vendáveis</div>
+<table class="it">
+<tr><th>Item</th><th>Custo</th></tr>
+<tr><td>Ingredientes (100 barras × R$4,16 + 10% margem)</td><td class="cost">R$458</td></tr>
+<tr><td>Embalagem (sachê + rótulo × 100)</td><td class="cost">R$115</td></tr>
+<tr><td>Perda de processo 6%</td><td class="cost">R$34</td></tr>
+<tr class="total"><td>COGS total lote 1</td><td class="cost">R$607</td></tr>
+<tr class="total"><td>COGS por barra</td><td class="cost">R$6,07</td></tr>
+</table>
+
+<table class="it" style="margin-top:10px">
+<tr><th colspan="2">Projeção de receita — mix 70% B2C / 30% B2B</th></tr>
+<tr><td>70 barras B2C × R$13,90</td><td class="cost" style="text-align:right">R$973</td></tr>
+<tr><td>30 barras B2B × R$8,90 (academia consignação)</td><td class="cost" style="text-align:right">R$267</td></tr>
+<tr class="total"><td>Receita bruta</td><td class="cost" style="text-align:right">R$1.240</td></tr>
+<tr class="total"><td>(-) COGS lote 1</td><td class="hi" style="text-align:right">-R$607</td></tr>
+<tr class="total"><td>Lucro bruto</td><td class="cost" style="text-align:right">R$633</td></tr>
+<tr><td style="font-size:11px;color:#888">Margem bruta</td><td style="text-align:right;color:#059669;font-weight:700">51,0%</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="ct">Resumo total do investimento MVP</div>
+<table class="it">
+<tr><td>Equipamentos (compra única — amortiza em toda a Fase 1)</td><td class="cost" style="text-align:right">R$590</td></tr>
+<tr><td>Lote 0 — aprendizado</td><td class="cost" style="text-align:right">R$179</td></tr>
+<tr><td>Lote 1 — vendável</td><td class="cost" style="text-align:right">R$607</td></tr>
+<tr><td>Embalagem extra (sobra para lote 2)</td><td class="cost" style="text-align:right">R$115</td></tr>
+<tr><td>Marketing mês 1 (Instagram, amostras, transporte)</td><td style="text-align:right;color:#d97706;font-weight:600">R$350</td></tr>
+<tr class="total"><td>TOTAL MVP</td><td class="hi" style="text-align:right">R$1.841</td></tr>
+<tr><td style="font-size:11px;color:#888">Receita esperada lote 1</td><td style="text-align:right;color:#059669;font-weight:600">R$1.240</td></div></td></tr>
+<tr><td style="font-size:11px;color:#888">Caixa após lote 1</td><td style="text-align:right;color:#059669;font-weight:600">-R$601 (recupera com lote 2)</td></tr>
+</table>
+<div class="alert-ok" style="margin-top:8px">O lote 2 (200 barras) com os equipamentos já pagos custa ~R$1.200 de insumos e gera ~R$2.480 de receita bruta — mais do que cobre o investimento inicial total.</div>
+</div>
+</div>
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>
